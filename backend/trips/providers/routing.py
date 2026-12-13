@@ -9,6 +9,7 @@ All of them live in `parse_routes`, so a different payload only changes that fun
   - `maxAlternatives` works together with `travelMode=truck` and `vehicleWeight`
   - `vehicleWeight` is in kilograms
 """
+
 import logging
 from dataclasses import dataclass
 from typing import Optional
@@ -74,7 +75,9 @@ def calculate_routes(
     if response.status_code in (401, 403):
         raise ProviderError("The routing service rejected the API key.", 503, "routing_key_rejected")
     if response.status_code == 429:
-        raise ProviderError("The routing service is rate limited. Please try again shortly.", 429, "routing_rate_limited")
+        raise ProviderError(
+            "The routing service is rate limited. Please try again shortly.", 429, "routing_rate_limited"
+        )
     if response.status_code != 200:
         log.warning("TomTom returned %s: %s", response.status_code, response.text[:200])
         raise ProviderError("The routing service returned an error.", 502, "routing_error")
@@ -84,11 +87,7 @@ def calculate_routes(
 def parse_routes(payload: dict) -> list:
     routes = []
     for item in payload.get("routes", []):
-        geometry = [
-            [p["longitude"], p["latitude"]]
-            for leg in item.get("legs", [])
-            for p in leg.get("points", [])
-        ]
+        geometry = [[p["longitude"], p["latitude"]] for leg in item.get("legs", []) for p in leg.get("points", [])]
         if len(geometry) < 2:
             continue
         summary = item["summary"]

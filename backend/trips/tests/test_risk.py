@@ -6,7 +6,18 @@ from trips.domain.risk import HIGH, LOW, MODERATE, NO_TRAVEL, SEVERE
 
 @pytest.mark.parametrize(
     "mph,expected",
-    [(0, LOW), (24.9, LOW), (25, MODERATE), (34.9, MODERATE), (35, HIGH), (44.9, HIGH), (45, SEVERE), (54.9, SEVERE), (55, NO_TRAVEL), (80, NO_TRAVEL)],
+    [
+        (0, LOW),
+        (24.9, LOW),
+        (25, MODERATE),
+        (34.9, MODERATE),
+        (35, HIGH),
+        (44.9, HIGH),
+        (45, SEVERE),
+        (54.9, SEVERE),
+        (55, NO_TRAVEL),
+        (80, NO_TRAVEL),
+    ],
 )
 def test_wind_levels(mph, expected):
     assert risk.classify_wind(mph) == expected
@@ -14,7 +25,16 @@ def test_wind_levels(mph, expected):
 
 @pytest.mark.parametrize(
     "rain,expected",
-    [(0.09, LOW), (0.10, MODERATE), (0.24, MODERATE), (0.25, HIGH), (0.49, HIGH), (0.50, SEVERE), (1.00, SEVERE), (1.01, NO_TRAVEL)],
+    [
+        (0.09, LOW),
+        (0.10, MODERATE),
+        (0.24, MODERATE),
+        (0.25, HIGH),
+        (0.49, HIGH),
+        (0.50, SEVERE),
+        (1.00, SEVERE),
+        (1.01, NO_TRAVEL),
+    ],
 )
 def test_rain_levels(rain, expected):
     assert risk.classify_rain(rain) == expected
@@ -22,7 +42,16 @@ def test_rain_levels(rain, expected):
 
 @pytest.mark.parametrize(
     "snow,expected",
-    [(0.4, LOW), (0.5, MODERATE), (0.99, MODERATE), (1.0, HIGH), (1.99, HIGH), (2.0, SEVERE), (3.0, SEVERE), (3.01, NO_TRAVEL)],
+    [
+        (0.4, LOW),
+        (0.5, MODERATE),
+        (0.99, MODERATE),
+        (1.0, HIGH),
+        (1.99, HIGH),
+        (2.0, SEVERE),
+        (3.0, SEVERE),
+        (3.01, NO_TRAVEL),
+    ],
 )
 def test_snow_levels(snow, expected):
     assert risk.classify_snow(snow) == expected

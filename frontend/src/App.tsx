@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { HeatmapMetric } from './api/types'
+import { useCallback, useState } from 'react'
+import type { HeatmapMetric, PlanResponse } from './api/types'
 import { CheckpointTable } from './components/CheckpointTable'
 import { ForecastSlider } from './components/ForecastSlider'
 import { MapView } from './components/MapView'
@@ -13,19 +13,18 @@ export default function App() {
   const plan = state.status === 'success' ? state.data : null
   const loadLbs = state.status === 'success' ? state.request.load_lbs : null
 
-  // `null` means "follow the recommendation"; clicking a route card or the map overrides it.
-  const [override, setOverride] = useState<string | null>(null)
-  const [hour, setHour] = useState(0)
+  // Selection and slider hour are stored with the plan they belong to, so a new plan starts fresh:
+  // no selection means "follow the recommendation".
+  const [selection, setSelection] = useState<{ plan: PlanResponse; id: string } | null>(null)
+  const [slider, setSlider] = useState<{ plan: PlanResponse; hour: number } | null>(null)
+  const hour = slider && slider.plan === plan ? slider.hour : 0
+  const selectedId = (selection && selection.plan === plan ? selection.id : plan?.recommended_route_id) ?? ''
+
+  const selectRoute = useCallback((id: string) => plan && setSelection({ plan, id }), [plan])
+  const changeHour = useCallback((next: number) => plan && setSlider({ plan, hour: next }), [plan])
+
   const [metric, setMetric] = useState<HeatmapMetric>('risk')
   const { state: heatmap, retry: retryHeatmap } = useHeatmap(plan?.corridor ?? null, loadLbs)
-
-  useEffect(() => {
-    setOverride(null)
-    setHour(0)
-  }, [plan])
-
-  const selectedId = override ?? plan?.recommended_route_id ?? ''
-  const changeHour = useCallback((h: number) => setHour(h), [])
   const selectedRoute = plan?.routes.find((r) => r.id === selectedId)
 
   return (
@@ -66,7 +65,7 @@ export default function App() {
               routes={plan.routes}
               recommendedId={plan.recommended_route_id}
               selectedId={selectedId}
-              onSelect={setOverride}
+              onSelect={selectRoute}
             />
             {selectedRoute && <CheckpointTable route={selectedRoute} />}
             {plan.routes.some((r) => r.summary.unavailable_miles > 0) && (
@@ -77,7 +76,7 @@ export default function App() {
       </aside>
 
       <main className="map-area">
-        <MapView plan={plan} selectedRouteId={selectedId} onSelectRoute={setOverride} heatmap={heatmap} hour={hour} metric={metric} />
+        <MapView plan={plan} selectedRouteId={selectedId} onSelectRoute={selectRoute} heatmap={heatmap} hour={hour} metric={metric} />
         {plan && (
           <ForecastSlider
             hour={hour}

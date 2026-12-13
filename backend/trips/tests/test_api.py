@@ -120,7 +120,9 @@ def test_synthesizes_missing_routes(client, monkeypatch):
 
 
 def test_heatmap_grid_shape(client, monkeypatch):
-    monkeypatch.setattr(weather, "fetch_series", lambda points, days: {p: fake_series(wind=30.0, days=7) for p in points})
+    monkeypatch.setattr(
+        weather, "fetch_series", lambda points, days: {p: fake_series(wind=30.0, days=7) for p in points}
+    )
     body = {
         "corridor": {"points": [[-95.0, 40.0], [-94.0, 40.1]], "start_time": future_iso(2)},
         "load_lbs": 10_000,

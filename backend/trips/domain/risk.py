@@ -4,6 +4,7 @@ A value that sits exactly on a boundary goes to the higher level (decision D9),
 except where the spec writes the upper level as a strict inequality
 (rain > 1.00 and snow > 3.0 are No Travel, so 1.00 and 3.0 stay Severe).
 """
+
 from dataclasses import dataclass
 
 LOW, MODERATE, HIGH, SEVERE, NO_TRAVEL = range(5)

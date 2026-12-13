@@ -1,4 +1,5 @@
 """Django settings. No database: the app is stateless and proxies third-party APIs."""
+
 import os
 from pathlib import Path
 

@@ -3,6 +3,7 @@
 The whole grid is computed server-side in one pass so the forecast slider never
 has to call the API again.
 """
+
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 

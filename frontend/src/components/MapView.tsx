@@ -8,8 +8,7 @@ import type { HeatmapMetric, PlanResponse } from '../api/types'
 import type { HeatmapState } from '../hooks/useHeatmap'
 import { LEVEL_COLORS, LEVEL_LABELS, UNAVAILABLE_COLOR, formatDateTime } from '../lib/format'
 import { checkpointsGeoJSON, planBounds, routesGeoJSON } from '../lib/geo'
-import { renderHeatImage } from '../lib/heatImage'
-import type { HeatImage } from '../lib/heatImage'
+import { heatFrame } from '../lib/heatImage'
 import { Legend } from './Legend'
 
 // MapLibre 6 runs tile processing in a separate worker file that the bundler
@@ -29,6 +28,7 @@ interface Props {
 }
 
 interface PopupTarget {
+  plan: PlanResponse
   routeId: string
   index: number
 }
@@ -50,18 +50,9 @@ export function MapView({ plan, selectedRouteId, onSelectRoute, heatmap, hour, m
   const routes = useMemo(() => (plan ? routesGeoJSON(plan.routes) : null), [plan])
   const checkpoints = useMemo(() => (plan ? checkpointsGeoJSON(plan.routes) : null), [plan])
   const cellDeg = plan?.corridor.cell_deg
-  const heatData = heatmap.status === 'success' ? heatmap.data : null
-  // Frames are drawn on first use and kept, so replaying the 48 hours is instant.
-  const frames = useMemo(() => new Map<string, HeatImage | null>(), [heatData, cellDeg])
-  const heat = useMemo(() => {
-    if (!heatData || !cellDeg) return null
-    const frameKey = `${metric}:${hour}`
-    if (!frames.has(frameKey)) frames.set(frameKey, renderHeatImage(heatData, cellDeg, metric, hour))
-    return frames.get(frameKey) ?? null
-  }, [frames, heatData, cellDeg, metric, hour])
+  const heat = heatmap.status === 'success' && cellDeg ? heatFrame(heatmap.data, cellDeg, metric, hour) : null
 
   useEffect(() => {
-    setPopup(null)
     if (!plan || !ready) return
     mapRef.current?.fitBounds(planBounds(plan), {
       padding: { top: 50, bottom: 150, left: 50, right: 50 },
@@ -77,15 +68,17 @@ export function MapView({ plan, selectedRouteId, onSelectRoute, heatmap, hour, m
     }
     const props = feature.properties as Record<string, string | number>
     if (feature.layer.id === 'checkpoints') {
-      setPopup({ routeId: String(props.route), index: Number(props.index) })
+      if (plan) setPopup({ plan, routeId: String(props.route), index: Number(props.index) })
       onSelectRoute(String(props.route))
     } else if (feature.layer.id === 'routes') {
       onSelectRoute(String(props.id))
     }
   }
 
-  const popupRoute = popup && plan?.routes.find((r) => r.id === popup.routeId)
-  const popupCheckpoint = popupRoute && popup ? popupRoute.checkpoints[popup.index] : null
+  // A popup opened on an earlier plan is simply not shown.
+  const openPopup = popup && popup.plan === plan ? popup : null
+  const popupRoute = openPopup && plan?.routes.find((r) => r.id === openPopup.routeId)
+  const popupCheckpoint = popupRoute && openPopup ? popupRoute.checkpoints[openPopup.index] : null
 
   return (
     <div className="map-wrap">

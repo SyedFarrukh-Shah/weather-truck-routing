@@ -16,18 +16,15 @@ const MAX_HOUR = 48
 const PLAY_INTERVAL_MS = 500
 
 export function ForecastSlider({ hour, onChange, heatmap, metric, onMetricChange, onRetry }: Props) {
-  const [playing, setPlaying] = useState(false)
+  const [playRequested, setPlayRequested] = useState(false)
   const ready = heatmap.status === 'success'
+  const playing = playRequested && ready
 
   useEffect(() => {
     if (!playing) return
     const id = setInterval(() => onChange(hour >= MAX_HOUR ? 0 : hour + 1), PLAY_INTERVAL_MS)
     return () => clearInterval(id)
   }, [playing, hour, onChange])
-
-  useEffect(() => {
-    if (!ready) setPlaying(false)
-  }, [ready])
 
   let label = 'Loading weather heatmap…'
   let note = ''
@@ -43,7 +40,7 @@ export function ForecastSlider({ hour, onChange, heatmap, metric, onMetricChange
   return (
     <div className="slider-panel">
       <div className="slider-top">
-        <button type="button" disabled={!ready} onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause' : 'Play'}>
+        <button type="button" disabled={!ready} onClick={() => setPlayRequested(!playing)} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? '❚❚' : '▶'}
         </button>
         <span className="slider-label">{label}</span>

@@ -5,6 +5,7 @@ is finer than the forecast model's own resolution, it lets nearby checkpoints
 share a request, and it keeps us well inside Open-Meteo's per-minute limit
 (each location in a request counts toward it).
 """
+
 import logging
 import threading
 import time

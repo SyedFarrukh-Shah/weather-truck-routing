@@ -1,4 +1,5 @@
 """The planning pipeline: places -> routes -> checkpoints -> weather -> risk -> ranking."""
+
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -29,7 +30,11 @@ HEATMAP_HOURS_AFTER_DEPARTURE = 48
 def resolve_place(place) -> dict:
     """A place is either free text or {name, lat, lon} picked from autocomplete."""
     if isinstance(place, dict):
-        return {"name": place.get("name") or f"{place['lat']:.4f}, {place['lon']:.4f}", "lat": place["lat"], "lon": place["lon"]}
+        return {
+            "name": place.get("name") or f"{place['lat']:.4f}, {place['lon']:.4f}",
+            "lat": place["lat"],
+            "lon": place["lon"],
+        }
     return geocoding.geocode(place)
 
 

@@ -4,6 +4,7 @@ Alternatives that run almost entirely on the same road are dropped. If fewer tha
 three remain, extra routes are built through a waypoint offset sideways from the
 middle of the main route. Those are flagged `synthesized` and labelled in the UI.
 """
+
 import logging
 
 from ..domain.corridor import destination_point

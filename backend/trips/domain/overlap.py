@@ -1,4 +1,5 @@
 """How much two routes share the same road."""
+
 import math
 
 from .sampling import cumulative_miles, point_at_fraction

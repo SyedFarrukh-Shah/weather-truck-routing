@@ -5,6 +5,7 @@ miles, High miles, average risk, then travel time. The spec lists the last four.
 No Travel comes first because it is worse than Severe, and unknown miles come
 next so a route cannot look safe just because its weather is not known.
 """
+
 from .risk import LEVEL_INDEX, LEVEL_NAMES
 
 CRITERIA = ("No Travel miles", "miles without a forecast", "Severe miles", "High miles", "average risk", "travel time")

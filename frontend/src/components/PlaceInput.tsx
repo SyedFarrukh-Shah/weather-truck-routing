@@ -12,23 +12,24 @@ interface Props {
 /** Text input with autocomplete. Picking a suggestion sends exact coordinates, so no re-geocoding. */
 export function PlaceInput({ label, text, onChange }: Props) {
   const listId = useId()
-  const [suggestions, setSuggestions] = useState<Place[]>([])
+  const [found, setFound] = useState<Place[]>([])
   const [open, setOpen] = useState(false)
   const debounced = useDebouncedValue(text, 300)
 
+  const query = debounced.trim()
+  const searching = open && query.length >= 3
+  const suggestions = searching ? found : []
+
   useEffect(() => {
-    if (!open || debounced.trim().length < 3) {
-      setSuggestions([])
-      return
-    }
+    if (!searching) return
     const ctrl = new AbortController()
-    searchPlaces(debounced.trim(), ctrl.signal)
-      .then(setSuggestions)
+    searchPlaces(query, ctrl.signal)
+      .then(setFound)
       .catch(() => {
-        if (!ctrl.signal.aborted) setSuggestions([])
+        if (!ctrl.signal.aborted) setFound([])
       })
     return () => ctrl.abort()
-  }, [debounced, open])
+  }, [query, searching])
 
   return (
     <label className="field">

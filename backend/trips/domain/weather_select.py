@@ -5,6 +5,7 @@ Open-Meteo conventions (documented, to be confirmed in the verification step):
 - rain, showers and snowfall are totals of the PRECEDING hour -> an ETA of 14:20
   falls in the hour ending 15:00, so use the 15:00 value (ceiling).
 """
+
 import math
 from dataclasses import dataclass, field
 from datetime import datetime

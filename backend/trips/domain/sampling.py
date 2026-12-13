@@ -1,4 +1,5 @@
 """Geometry helpers: distance along a polyline, checkpoints and ETA interpolation."""
+
 import bisect
 import math
 

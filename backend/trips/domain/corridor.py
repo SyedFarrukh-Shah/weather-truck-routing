@@ -1,4 +1,5 @@
 """The trip corridor as a grid of square cells, used by the heatmap."""
+
 import math
 
 from .sampling import EARTH_RADIUS_MILES, cumulative_miles, point_at_fraction

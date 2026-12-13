@@ -3,6 +3,7 @@
 Nominatim's usage policy forbids autocomplete, so it is used only to resolve a
 submitted place name, at most one request per second, with a generic User-Agent.
 """
+
 import logging
 import threading
 import time
@@ -105,8 +106,7 @@ def _nominatim_geocode(text: str) -> list:
     if response.status_code != 200:
         return []
     return [
-        {"name": r.get("display_name", text), "lat": float(r["lat"]), "lon": float(r["lon"])}
-        for r in response.json()
+        {"name": r.get("display_name", text), "lat": float(r["lat"]), "lon": float(r["lon"])} for r in response.json()
     ]
 
 

@@ -1,4 +1,5 @@
 """OpenAPI descriptions for Swagger UI. Documentation only: validation lives in serializers.py."""
+
 from datetime import UTC, datetime, timedelta
 
 from drf_spectacular.types import OpenApiTypes
@@ -167,7 +168,9 @@ plan_schema = extend_schema(
         ),
         _response("Planned (shortened: one route, one checkpoint)", _PLAN_RESPONSE),
         _response("Invalid input", {"load_lbs": ["Ensure this value is less than or equal to 80000."]}, 400),
-        _response("Trip too large", {"error": "This trip needs too many weather lookups.", "code": "trip_too_large"}, 422),
+        _response(
+            "Trip too large", {"error": "This trip needs too many weather lookups.", "code": "trip_too_large"}, 422
+        ),
     ],
 )
 

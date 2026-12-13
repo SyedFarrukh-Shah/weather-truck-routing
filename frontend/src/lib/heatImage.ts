@@ -40,7 +40,7 @@ const latFromMercatorY = (y: number) => (360 / Math.PI) * Math.atan(Math.exp(y))
 const smoothstep = (t: number) => t * t * (3 - 2 * t)
 
 /** Risk level 0-4 of every cell for one hour and metric. */
-function cellLevels(data: HeatmapResponse, cellDeg: number, metric: HeatmapMetric, hour: number) {
+export function cellLevels(data: HeatmapResponse, cellDeg: number, metric: HeatmapMetric, hour: number) {
   const stops = METRIC_STOPS[metric]
   const cells = new Map<string, number>()
   data.points.forEach(([lon, lat], i) => {
@@ -52,7 +52,7 @@ function cellLevels(data: HeatmapResponse, cellDeg: number, metric: HeatmapMetri
 }
 
 /** Estimate small holes between routes from the cells on opposite sides of them. */
-function fillGaps(cells: Map<string, number>, rows: number[], cols: number[]): Map<string, number> {
+export function fillGaps(cells: Map<string, number>, rows: number[], cols: number[]): Map<string, number> {
   const filled = new Map(cells)
   const find = (row: number, col: number, dr: number, dc: number) => {
     for (let step = 1; step <= MAX_GAP_CELLS; step++) {
@@ -164,4 +164,22 @@ export function renderHeatImage(
       [west, south],
     ],
   }
+}
+
+const frameCache = new WeakMap<HeatmapResponse, Map<string, HeatImage | null>>()
+
+/** Frames are drawn on first use and kept, so replaying the 48 hours is instant. */
+export function heatFrame(data: HeatmapResponse, cellDeg: number, metric: HeatmapMetric, hour: number): HeatImage | null {
+  let frames = frameCache.get(data)
+  if (!frames) {
+    frames = new Map()
+    frameCache.set(data, frames)
+  }
+  const frameKey = `${metric}:${hour}`
+  let frame = frames.get(frameKey)
+  if (frame === undefined) {
+    frame = renderHeatImage(data, cellDeg, metric, hour)
+    frames.set(frameKey, frame)
+  }
+  return frame
 }
