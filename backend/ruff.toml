@@ -1,0 +1,6 @@
+line-length = 120
+extend-exclude = [".venv", "staticfiles"]
+
+[lint]
+# Explicit, so a ruff upgrade cannot change what CI checks: syntax and runtime errors, unused names.
+select = ["E4", "E7", "E9", "F"]
