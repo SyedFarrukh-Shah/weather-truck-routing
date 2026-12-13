@@ -170,3 +170,14 @@ def test_trip_over_the_weather_budget_is_rejected(client, settings, mocked_provi
     settings.WEATHER_LOCATION_BUDGET = 110
     r = client.post("/api/plan", BODY(interval_miles=10), format="json")
     assert r.status_code == 422 and r.json()["code"] == "trip_too_large"
+
+
+def test_openapi_schema_lists_the_endpoints(client):
+    r = client.get("/api/schema", HTTP_ACCEPT="application/vnd.oai.openapi+json")
+    assert r.status_code == 200
+    assert {"/api/health", "/api/geocode", "/api/plan", "/api/heatmap"} <= set(r.json()["paths"])
+
+
+def test_swagger_page_renders(client):
+    r = client.get("/api/docs")
+    assert r.status_code == 200 and b"swagger" in r.content.lower()

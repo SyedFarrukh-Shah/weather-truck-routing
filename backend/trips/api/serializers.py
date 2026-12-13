@@ -1,12 +1,15 @@
 from datetime import datetime, timedelta, timezone
 
 from django.conf import settings
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 MAX_LOAD_LBS = 80_000
 MAX_CORRIDOR_POINTS = 250
 
 
+@extend_schema_field(OpenApiTypes.ANY)
 class PlaceField(serializers.Field):
     """Free text, or {name, lat, lon} as picked from autocomplete."""
 
