@@ -55,7 +55,7 @@ export function MapView({ plan, selectedRouteId, onSelectRoute, heatmap, hour, m
   useEffect(() => {
     if (!plan || !ready) return
     mapRef.current?.fitBounds(planBounds(plan), {
-      padding: { top: 50, bottom: 150, left: 50, right: 50 },
+      padding: { top: 50, bottom: 190, left: 50, right: 50 }, // bottom clears the slider panel
       duration: 800,
     })
   }, [plan, ready])

@@ -40,11 +40,13 @@ export function ForecastSlider({ hour, onChange, heatmap, metric, onMetricChange
   return (
     <div className="slider-panel">
       <div className="slider-top">
-        <button type="button" disabled={!ready} onClick={() => setPlayRequested(!playing)} aria-label={playing ? 'Pause' : 'Play'}>
+        <button type="button" className="play" disabled={!ready} onClick={() => setPlayRequested(!playing)} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? '❚❚' : '▶'}
         </button>
-        <span className="slider-label">{label}</span>
-        {note && <span className="slider-note">{note}</span>}
+        <div className="slider-text">
+          <span className="slider-label">{label}</span>
+          {note && <span className="slider-note">{note}</span>}
+        </div>
         {heatmap.status === 'error' && (
           <button type="button" className="text-button" onClick={onRetry}>
             Retry

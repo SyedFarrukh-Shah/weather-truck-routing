@@ -1,8 +1,11 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { HeatmapMetric, PlanResponse } from './api/types'
 import { CheckpointTable } from './components/CheckpointTable'
 import { ForecastSlider } from './components/ForecastSlider'
+import { Header } from './components/Header'
 import { MapView } from './components/MapView'
+import { Intro, LoadingRoutes } from './components/Placeholders'
+import { RecommendationCard } from './components/RecommendationCard'
 import { RouteList } from './components/RouteList'
 import { TripForm } from './components/TripForm'
 import { useHeatmap } from './hooks/useHeatmap'
@@ -26,53 +29,66 @@ export default function App() {
   const [metric, setMetric] = useState<HeatmapMetric>('risk')
   const { state: heatmap, retry: retryHeatmap } = useHeatmap(plan?.corridor ?? null, loadLbs)
   const selectedRoute = plan?.routes.find((r) => r.id === selectedId)
+  const recommendedRoute = plan?.routes.find((r) => r.id === plan.recommended_route_id)
+
+  // The results sit below the form, so bring them into view when a new plan arrives.
+  const results = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (plan) results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [plan])
 
   return (
     <div className="app">
       <aside className="sidebar">
-        <header>
-          <h1>Weather-Aware Truck Routing</h1>
-          <p>Pick the safest of three routes for your load, using the forecast at the time you reach each stretch.</p>
-        </header>
-        <TripForm loading={state.status === 'loading'} onSubmit={run} />
+        <Header />
+        <div className="sidebar-body">
+          <TripForm loading={state.status === 'loading'} onSubmit={run} />
 
-        {state.status === 'error' && (
-          <div className="alert" role="alert">
-            {state.message}{' '}
-            <button type="button" className="text-button" onClick={retry}>
-              Try again
-            </button>
-          </div>
-        )}
-        {state.status === 'loading' && <p className="hint">Finding routes and checking the forecast… this can take up to a minute for long trips.</p>}
-        {state.status === 'idle' && <p className="hint">Enter a trip to compare three truck routes by weather risk and travel time.</p>}
+          {state.status === 'error' && (
+            <div className="alert" role="alert">
+              {state.message}{' '}
+              <button type="button" className="text-button" onClick={retry}>
+                Try again
+              </button>
+            </div>
+          )}
+          {state.status === 'loading' && <LoadingRoutes />}
+          {state.status === 'idle' && <Intro />}
 
-        {plan && (
-          <section aria-label="Route options">
-            <h2>
-              {plan.origin.name} → {plan.destination.name}
-            </h2>
-            {!plan.travel_advised && (
-              <div className="alert" role="alert">
-                Travel not advised: every route crosses No Travel weather. Consider a later departure.
-              </div>
-            )}
-            {plan.routes.length < 3 && (
-              <p className="hint">Only {plan.routes.length} distinct truck route(s) could be found for this trip.</p>
-            )}
-            <RouteList
-              travelAdvised={plan.travel_advised}
-              routes={plan.routes}
-              recommendedId={plan.recommended_route_id}
-              selectedId={selectedId}
-              onSelect={selectRoute}
-            />
-            {selectedRoute && <CheckpointTable route={selectedRoute} />}
-            {plan.routes.some((r) => r.summary.unavailable_miles > 0) && (
-              <p className="hint">Grey stretches are beyond the forecast and are not counted as safe.</p>
-            )}
-          </section>
-        )}
+          {plan && (
+            <section ref={results} className="results" aria-label="Route options">
+              <h2>
+                {plan.origin.name} → {plan.destination.name}
+              </h2>
+              {recommendedRoute && (
+                <RecommendationCard
+                  route={recommendedRoute}
+                  travelAdvised={plan.travel_advised}
+                  selected={recommendedRoute.id === selectedId}
+                  onSelect={selectRoute}
+                />
+              )}
+              {plan.routes.length < 3 && (
+                <p className="hint">Only {plan.routes.length} distinct truck route(s) could be found for this trip.</p>
+              )}
+              <RouteList
+                travelAdvised={plan.travel_advised}
+                routes={plan.routes}
+                recommendedId={plan.recommended_route_id}
+                selectedId={selectedId}
+                onSelect={selectRoute}
+              />
+              {selectedRoute && (
+                <div className="card">
+                  <CheckpointTable route={selectedRoute} />
+                </div>
+              )}
+              {plan.routes.some((r) => r.summary.unavailable_miles > 0) && (
+                <p className="hint">Grey stretches are beyond the forecast and are not counted as safe.</p>
+              )}
+            </section>
+          )}
+        </div>
       </aside>
 
       <main className="map-area">

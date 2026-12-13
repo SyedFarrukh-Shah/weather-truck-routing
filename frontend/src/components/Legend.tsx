@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { LEVELS } from '../api/types'
 import { LEVEL_COLORS, LEVEL_LABELS, UNAVAILABLE_COLOR } from '../lib/format'
 
 export function Legend() {
+  // Starts closed on phones, where it would cover much of the map.
+  const [startOpen] = useState(() => window.matchMedia('(min-width: 861px)').matches)
+
   return (
-    <div className="legend" aria-label="Legend">
-      <strong>Risk level</strong>
+    <details className="legend" open={startOpen}>
+      <summary>Risk level</summary>
       <ul>
         {LEVELS.map((level) => (
           <li key={level}>
@@ -17,6 +21,6 @@ export function Legend() {
           No forecast
         </li>
       </ul>
-    </div>
+    </details>
   )
 }
