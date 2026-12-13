@@ -57,6 +57,11 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_AUTHENTICATION": [],
+    "TAGS": [
+        {"name": "Trips", "description": "Route planning and the corridor forecast."},
+        {"name": "Places", "description": "Place search."},
+        {"name": "System", "description": "Service status."},
+    ],
 }
 
 # Static files: the built React app (frontend/dist) is collected under /static/

@@ -36,11 +36,17 @@ class PlaceField(serializers.Field):
 
 
 class PlanRequestSerializer(serializers.Serializer):
-    origin = PlaceField()
-    destination = PlaceField()
-    departure_time = serializers.DateTimeField()
-    load_lbs = serializers.IntegerField(min_value=1, max_value=MAX_LOAD_LBS)
-    interval_miles = serializers.ChoiceField(choices=[10, 25, 50], default=25)
+    origin = PlaceField(help_text="Place name, or {name, lat, lon} from /api/geocode.")
+    destination = PlaceField(help_text="Place name, or {name, lat, lon} from /api/geocode.")
+    departure_time = serializers.DateTimeField(
+        help_text="ISO 8601 with a UTC offset. From 1 hour ago to 11 days ahead."
+    )
+    load_lbs = serializers.IntegerField(
+        min_value=1, max_value=MAX_LOAD_LBS, help_text="Cargo weight in pounds (not including the truck)."
+    )
+    interval_miles = serializers.ChoiceField(
+        choices=[10, 25, 50], default=25, help_text="Distance between weather checkpoints."
+    )
 
     def validate_departure_time(self, value: datetime):
         if value.tzinfo is None:
@@ -58,8 +64,10 @@ class PlanRequestSerializer(serializers.Serializer):
 
 
 class HeatmapRequestSerializer(serializers.Serializer):
-    corridor = serializers.DictField()
-    load_lbs = serializers.IntegerField(min_value=1, max_value=MAX_LOAD_LBS)
+    corridor = serializers.DictField(
+        help_text="The `corridor` object from /api/plan: `points` as [lon, lat] (at most 250) and `start_time`."
+    )
+    load_lbs = serializers.IntegerField(min_value=1, max_value=MAX_LOAD_LBS, help_text="Cargo weight in pounds.")
 
     def validate_corridor(self, value):
         points = value.get("points")
